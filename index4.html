@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Guía: Programar Apertura y Cierre de Google Forms</title>
+    <!-- Cargar Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Cargar Prism.js (para colorear el código) -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css" rel="stylesheet" />
+    
+    <style>
+        /* Estilo para el menú lateral activo */
+        .nav-link.active {
+            color: #2563eb; /* text-blue-600 */
+            background-color: #e5e7eb; /* bg-gray-200 */
+            font-weight: 600; /* semibold */
+        }
+        /* Ajustes para el scroll-margin */
+        section[id] {
+            scroll-margin-top: 4rem; /* 64px */
+        }
+    </style>
+</head>
+<body class="bg-gray-100 text-gray-800 font-sans leading-relaxed">
+
+    <!-- Encabezado -->
+    <header class="bg-white shadow-md sticky top-0 z-10">
+        <div class="container mx-auto px-6 py-4">
+            <h1 class="text-2xl md:text-3xl font-bold text-blue-700">Guía Interactiva: Programar Google Forms</h1>
+            <p class="text-sm text-gray-600">Automatiza la apertura y cierre de tus formularios.</p>
+        </div>
+    </header>
+
+    <!-- Contenedor Principal -->
+    <div class="container mx-auto px-6 py-8 flex flex-col md:flex-row">
+
+        <!-- Menú de Navegación Izquierdo -->
+        <nav class="md:w-1/4 md:sticky md:top-24 md:self-start mb-8 md:mb-0">
+            <ul id="navigation-menu" class="bg-white p-4 rounded-lg shadow-md space-y-2">
+                <li><a href="#introduccion" class="nav-link block py-2 px-3 text-gray-700 rounded hover:bg-gray-200 font-medium">Introducción</a></li>
+                <li><a href="#paso1" class="nav-link block py-2 px-3 text-gray-700 rounded hover:bg-gray-200 font-medium">Paso 1: Abrir Editor</a></li>
+                <li><a href="#paso2" class="nav-link block py-2 px-3 text-gray-700 rounded hover:bg-gray-200 font-medium">Paso 2: Código Principal (.gs)</a></li>
+                <li><a href="#paso3" class="nav-link block py-2 px-3 text-gray-700 rounded hover:bg-gray-200 font-medium">Paso 3: Interfaz de Usuario (.html)</a></li>
+                <li><a href="#paso4" class="nav-link block py-2 px-3 text-gray-700 rounded hover:bg-gray-200 font-medium">Paso 4: Autorizar Script</a></li>
+                <li><a href="#paso5" class="nav-link block py-2 px-3 text-gray-700 rounded hover:bg-gray-200 font-medium">Paso 5: ¡Úsalo!</a></li>
+            </ul>
+        </nav>
+
+        <!-- Contenido Principal Derecho -->
+        <main class="md:w-3/4 md:pl-8">
+            <article class="bg-white p-6 md:p-8 rounded-lg shadow-md space-y-8">
+                
+                <!-- Sección Introducción -->
+                <section id="introduccion" class="space-y-4">
+                    <h2 class="text-2xl font-semibold border-b pb-2 mb-4 text-blue-700">Automatiza tu Google Form</h2>
+                    <p>Google Forms es una herramienta fantástica para crear encuestas, cuestionarios y exámenes. Sin embargo, tiene una limitación importante: no puedes programar de forma nativa una <strong>hora de apertura</strong> y una <strong>hora de cierre</strong>. Solo puedes cerrar un formulario manualmente.</p>
+                    <p>Si quieres que un examen esté disponible solo el viernes de 9:00 AM a 10:00 AM, tendrías que estar presente para abrirlo y cerrarlo.</p>
+                    <p>Este tutorial te guiará paso a paso para crear un script que añade un menú personalizado a tu formulario. Con él, podrás programar fácilmente una ventana de tiempo (fecha y hora de inicio y fin) usando una interfaz gráfica amigable.</p>
+                    
+                    <h3 class="text-xl font-semibold mt-4 mb-2">¿Cómo funciona?</h3>
+                    <p>Usaremos <strong>Google Apps Script</strong>, la plataforma de automatización integrada en Google Workspace. Crearemos dos archivos:</p>
+                    <ul class="list-disc list-inside space-y-1 pl-4">
+                        <li>Un archivo <strong>`.gs` (Apps Script):</strong> Contendrá la lógica principal para crear el menú, cerrar el formulario y programar los "disparadores" (triggers) que abrirán y cerrarán el formulario a la hora exacta.</li>
+                        <li>Un archivo <strong>`.html` (HTML/CSS/JS):</strong> Creará la ventana emergente (modal) que nos permitirá seleccionar la fecha y hora de forma visual, sin tener que tocar el código nunca más.</li>
+                    </ul>
+                </section>
+
+                <!-- Sección Paso 1 -->
+                <section id="paso1" class="space-y-4">
+                    <h2 class="text-2xl font-semibold border-b pb-2 mb-4 text-blue-700">Paso 1: Abre el Editor de Secuencias de Comandos</h2>
+                    <ol class="list-decimal list-inside space-y-2 pl-4">
+                        <li>Abre el Google Form que deseas programar.</li>
+                        <li>Haz clic en el icono de los tres puntos (Más) en la esquina superior derecha.</li>
+                        <li>Selecciona <strong>"Editor de secuencias de comandos"</strong>.</li>
+                    </ol>
+                    <div class="my-4 p-4 bg-blue-50 border border-blue-200 rounded-lg">
+                        <p class="font-semibold text-blue-800">Nota Visual:</p>
+                        <p class="text-sm text-blue-700">En este punto, verías una captura de pantalla del menú de Google Forms con la opción "Editor de secuencias de comandos" resaltada.</p>
+                    </div>
+                    <p>Se abrirá una nueva pestaña con un proyecto de Apps Script. Es posible que veas un archivo llamado `Código.gs`.</p>
+                </section>
+
+                <!-- Sección Paso 2 -->
+                <section id="paso2" class="space-y-4">
+                    <h2 class="text-2xl font-semibold border-b pb-2 mb-4 text-blue-700">Paso 2: Crea el Archivo de Lógica Principal (.gs)</h2>
+                    <ol class="list-decimal list-inside space-y-2 pl-4">
+                        <li>Borra cualquier contenido que haya en el archivo `Código.gs`.</li>
+                        <li><strong>Copia y pega</strong> el siguiente código completo en ese archivo.</li>
+                        <li>(Opcional) Puedes cambiar el nombre del archivo a `CierreAutomaticoFormulario.gs`.</li>
+                    </ol>
+                    
+                    <pre class="rounded-lg overflow-x-auto"><code class="language-javascript">/**
+ * @OnlyCurrentDoc
+ *
+ * Este script añade un menú personalizado a tu Google Form para
+ * programar una hora de APERTURA y CIERRE automáticos.
+ */
+
+// Se ejecuta cuando el editor abre el formulario.
+function onOpen(e) {
+  FormApp.getUi()
+    .createMenu('Temporizador del Formulario')
+    .addItem('1. Programar Apertura y Cierre', 'mostrarDialogoProgramacion')
+    .addSeparator()
+    .addItem('2. Eliminar Programación Actual', 'eliminarTriggersYReabrir')
+    .addToUi();
+}
+
+/**
+ * Muestra el diálogo HTML modal para configurar las fechas.
+ */
+function mostrarDialogoProgramacion() {
+  // Llama al archivo HTML que crearemos en el siguiente paso
+  var html = HtmlService.createHtmlOutputFromFile('DialogoConfiguracion')
+    .setWidth(400)
+    .setHeight(350);
+  FormApp.getUi().showModalDialog(html, 'Programar Apertura y Cierre');
+}
+
+/**
+ * Función que se llama desde el HTML para configurar los triggers.
+ * @param {string} fechaHoraAperturaString La fecha/hora de inicio.
+ * @param {string} fechaHoraCierreString La fecha/hora de fin.
+ * @return {string} Un mensaje de confirmación o error.
+ */
+function programarEventosFormulario(fechaHoraAperturaString, fechaHoraCierreString) {
+  try {
+    var fechaApertura = new Date(fechaHoraAperturaString);
+    var fechaCierre = new Date(fechaHoraCierreString);
+    var ahora = new Date();
+
+    // --- Validación de Fechas ---
+    if (isNaN(fechaApertura.getTime()) || isNaN(fechaCierre.getTime())) {
+      throw new Error('Formato de fecha u hora inválido.');
+    }
+    if (fechaApertura < ahora) {
+      throw new Error('La fecha de APERTURA debe ser en el futuro.');
+    }
+    if (fechaCierre <= fechaApertura) {
+      throw new Error('La fecha de CIERRE debe ser posterior a la de APERTURA.');
+    }
+
+    // Elimina cualquier programación anterior
+    eliminarTriggers();
+
+    // 1. Crear el trigger para ABRIR el formulario
+    ScriptApp.newTrigger('abrirFormulario')
+      .timeBased()
+      .at(fechaApertura)
+      .create();
+
+    // 2. Crear el trigger para CERRAR el formulario
+    ScriptApp.newTrigger('cerrarFormulario')
+      .timeBased()
+      .at(fechaCierre)
+      .create();
+      
+    // 3. CERRAR el formulario INMEDIATAMENTE
+    // (Esperará cerrado hasta que se ejecute el trigger de apertura)
+    var form = FormApp.getActiveForm();
+    form.setAcceptingResponses(false);
+
+    // Confirma al usuario
+    var tz = Session.getScriptTimeZone(); // Obtiene la zona horaria del script
+    var msg = '¡Éxito! El formulario se programó:\n\n' +
+      'Se ABRIRÁ el:\n' + fechaApertura.toLocaleString('es-ES', { timeZone: tz }) + '\n\n' +
+      'Se CERRARÁ el:\n' + fechaCierre.toLocaleString('es-ES', { timeZone: tz });
+
+    Logger.log('Formulario programado. Apertura: ' + fechaApertura + ', Cierre: ' + fechaCierre);
+    
+    return msg; // Envía éxito de vuelta al HTML
+
+  } catch (e) {
+    Logger.log('Error al programar: ' + e.message);
+    return 'Error: ' + e.message; // Envía error de vuelta al HTML
+  }
+}
+
+/**
+ * Esta es la función que el trigger de APERTURA llamará.
+ */
+function abrirFormulario() {
+  var form = FormApp.getActiveForm();
+  form.setAcceptingResponses(true);
+  Logger.log('Formulario "' + form.getTitle() + '" ABIERTO por el script.');
+  
+  // Opcional: Notificar al propietario
+  var email = Session.getEffectiveUser().getEmail();
+  if (email) {
+    MailApp.sendEmail(email, 'Tu formulario de Google ha sido ABIERTO', 
+      'El formulario "' + form.getTitle() + '" ahora acepta respuestas según lo programado.');
+  }
+}
+
+/**
+ * Esta es la función que el trigger de CIERRE llamará.
+ */
+function cerrarFormulario() {
+  var form = FormApp.getActiveForm();
+  form.setAcceptingResponses(false);
+  Logger.log('Formulario "' + form.getTitle() + '" CERRADO por el script.');
+  
+  // Opcional: Notificar al propietario
+  var email = Session.getEffectiveUser().getEmail();
+  if (email) {
+    MailApp.sendEmail(email, 'Tu formulario de Google ha sido CERRADO', 
+      'El formulario "' + form.getTitle() + '" ha dejado de aceptar respuestas según lo programado.');
+  }
+}
+
+/**
+ * Elimina todos los triggers (disparadores) de este proyecto.
+ */
+function eliminarTriggers() {
+  var triggers = ScriptApp.getProjectTriggers();
+  for (var i = 0; i < triggers.length; i++) {
+    ScriptApp.deleteTrigger(triggers[i]);
+  }
+  Logger.log('Se eliminaron los triggers anteriores.');
+}
+
+/**
+ * Una función de menú para eliminar triggers y asegurarse de que el form esté ABIERTO.
+ */
+function eliminarTriggersYReabrir() {
+  eliminarTriggers();
+  FormApp.getActiveForm().setAcceptingResponses(true);
+  
+  var ui = FormApp.getUi();
+  ui.alert('Programación Eliminada', 'Se eliminó toda la programación. El formulario está ABIERTO y acepta respuestas ahora.', ui.ButtonSet.OK);
+  Logger.log('Programación eliminada manualmente por el usuario.');
+}</code></pre>
+                </section>
+                
+                <!-- Sección Paso 3 -->
+                <section id="paso3" class="space-y-4">
+                    <h2 class="text-2xl font-semibold border-b pb-2 mb-4 text-blue-700">Paso 3: Crea el Archivo de Interfaz (.html)</h2>
+                    <p>Este es el paso más importante. El nombre del archivo debe ser exacto.</p>
+                    <ol class="list-decimal list-inside space-y-2 pl-4">
+                        <li>En el editor de Apps Script, haz clic en el icono <strong>`+`</strong> (Añadir un archivo).</li>
+                        <li>Selecciona <strong>HTML</strong>.</li>
+                        <li>En el diálogo que aparece, escribe el nombre: <strong>`DialogoConfiguracion`</strong> (sin el `.html`. El editor lo añadirá automáticamente).</li>
+                    </ol>
+                    <div class="my-4 p-4 bg-blue-50 border border-blue-200 rounded-lg">
+                        <p class="font-semibold text-blue-800">Nota Visual:</p>
+                        <p class="text-sm text-blue-700">Aquí verías una captura de pantalla del diálogo "Crear nuevo archivo" en Apps Script, escribiendo "DialogoConfiguracion".</p>
+                    </div>
+                    <p>Borra el contenido por defecto de este nuevo archivo y <strong>copia y pega</strong> el siguiente código:</p>
+                    
+                    <pre class="rounded-lg overflow-x-auto"><code class="language-html">&lt;!DOCTYPE html&gt;
+&lt;html&gt;
+&lt;head&gt;
+  &lt;base target="_top"&gt;
+  &lt;style&gt;
+    body {
+      font-family: Arial, sans-serif;
+      padding: 0 20px 20px 20px;
+      box-sizing: border-box;
+      background-color: #f9f9f9;
+    }
+    .grupo-input {
+      margin-bottom: 15px;
+    }
+    label {
+      font-weight: bold;
+      display: block;
+      margin-top: 10px;
+      margin-bottom: 5px;
+      color: #333;
+    }
+    input[type="date"], input[type="time"] {
+      width: 100%;
+      padding: 8px;
+      border: 1px solid #ccc;
+      border-radius: 4px;
+      box-sizing: border-box;
+    }
+    button {
+      background-color: #4285f4;
+      color: white;
+      border: none;
+      padding: 10px 15px;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 14px;
+      margin-top: 20px;
+    }
+    button:disabled {
+      background-color: #ccc;
+      cursor: not-allowed;
+    }
+    #close-btn {
+      background-color: #aaa;
+      float: right;
+    }
+    #status {
+      margin-top: 15px;
+      font-size: 13px;
+      color: #555;
+      white-space: pre-wrap; 
+      border-top: 1px solid #eee;
+      padding-top: 15px;
+    }
+  &lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+
+  &lt;div class="grupo-input"&gt;
+    &lt;label for="fecha-apertura"&gt;Fecha de Apertura:&lt;/label&gt;
+    &lt;input type="date" id="fecha-apertura"&gt;
+    &lt;label for="hora-apertura"&gt;Hora de Apertura:&lt;/label&gt;
+    &lt;input type="time" id="hora-apertura"&gt;
+  &lt;/div&gt;
+
+  &lt;div class="grupo-input"&gt;
+    &lt;label for="fecha-cierre"&gt;Fecha de Cierre:&lt;/label&gt;
+    &lt;input type="date" id="fecha-cierre"&gt;
+    &lt;label for="hora-cierre"&gt;Hora de Cierre:&lt;/label&gt;
+    &lt;input type="time" id="hora-cierre"&gt;
+  &lt;/div&gt;
+
+  &lt;button id="submit-btn"&gt;Programar&lt;/button&gt;
+  &lt;button id="close-btn" onclick="google.script.host.close()"&gt;Cerrar&lt;/button&gt;
+
+  &lt;div id="status"&gt;&lt;/div&gt;
+
+  &lt;script&gt;
+    document.getElementById('submit-btn').addEventListener('click', function() {
+      // Obtener valores de Apertura
+      var fechaApertura = document.getElementById('fecha-apertura').value;
+      var horaApertura = document.getElementById('hora-apertura').value;
+      
+      // Obtener valores de Cierre
+      var fechaCierre = document.getElementById('fecha-cierre').value;
+      var horaCierre = document.getElementById('hora-cierre').value;
+
+      var statusDiv = document.getElementById('status');
+      var submitBtn = document.getElementById('submit-btn');
+
+      // Validación simple en el cliente
+      if (!fechaApertura || !horaApertura || !fechaCierre || !horaCierre) {
+        statusDiv.style.color = 'red';
+        statusDiv.innerText = 'Por favor, completa todos los campos.';
+        return;
+      }
+
+      // Combinar fecha y hora
+      var fechaHoraAperturaString = fechaApertura + 'T' + horaApertura;
+      var fechaHoraCierreString = fechaCierre + 'T' + horaCierre;
+
+      // Validación de lógica de fechas en el cliente (para ahorrar una llamada)
+      if (new Date(fechaHoraCierreString) &lt;= new Date(fechaHoraAperturaString)) {
+        statusDiv.style.color = 'red';
+        statusDiv.innerText = 'Error: La fecha de CIERRE debe ser posterior a la de APERTURA.';
+        return;
+      }
+      
+      if (new Date(fechaHoraAperturaString) &lt;= new Date()) {
+        statusDiv.style.color = 'red';
+        statusDiv.innerText = 'Error: La fecha de APERTURA debe ser en el futuro.';
+        return;
+      }
+
+      statusDiv.style.color = '#555';
+      statusDiv.innerText = 'Programando...';
+      submitBtn.disabled = true;
+
+      // Esta es la magia: llama a la función del lado del servidor (.gs)
+      google.script.run
+        .withSuccessHandler(onSuccess)
+        .withFailureHandler(onFailure)
+        .programarEventosFormulario(fechaHoraAperturaString, fechaHoraCierreString);
+    });
+
+    function onSuccess(mensaje) {
+      var statusDiv = document.getElementById('status');
+      if (mensaje.startsWith('Error:')) {
+         onFailure({ message: mensaje });
+      } else {
+        statusDiv.style.color = 'green';
+        statusDiv.innerText = mensaje;
+        document.getElementById('submit-btn').disabled = true;
+        // Cierra el modal automáticamente tras el éxito
+        setTimeout(function() {
+          google.script.host.close();
+        }, 8000); // Dar más tiempo para leer la confirmación
+      }
+    }
+
+    function onFailure(error) {
+      var statusDiv = document.getElementById('status');
+      statusDiv.style.color = 'red';
+      statusDiv.innerText = 'Error: ' + error.message;
+      document.getElementById('submit-btn').disabled = false;
+    }
+  &lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;</code></pre>
+                </section>
+
+                <!-- Sección Paso 4 -->
+                <section id="paso4" class="space-y-4">
+                    <h2 class="text-2xl font-semibold border-b pb-2 mb-4 text-blue-700">Paso 4: Guarda y Autoriza el Script</h2>
+                    <ol class="list-decimal list-inside space-y-2 pl-4">
+                        <li>Haz clic en el icono <strong>"Guardar proyecto"</strong> (el disquete) en la barra de herramientas del editor de Apps Script.</li>
+                        <li>Vuelve a la pestaña de tu Google Form. <strong>Recarga la página</strong> (F5 o Cmd+R).</li>
+                        <li>Deberías ver el nuevo menú: <strong>"Temporizador del Formulario"</strong>.</li>
+                        <li>Haz clic en él y selecciona <strong>"1. Programar Apertura y Cierre"</strong>.</li>
+                        <li>La <strong>primera vez</strong> que lo ejecutes, Google te pedirá autorización para que el script pueda gestionar tu formulario.</li>
+                        <li>Haz clic en "Continuar" o "Revisar permisos".</li>
+                        <li>Elige tu cuenta de Google.</li>
+                        <li>Verás una advertencia de "Google no ha verificado esta aplicación". Esto es normal, ya que tú eres el desarrollador. Haz clic en <strong>"Configuración avanzada"</strong> o <strong>"Avanzado"</strong>.</li>
+                        <li>Haz clic en <strong>"Ir a [Nombre de tu script] (no seguro)"</strong>.</li>
+                        <li>Revisa los permisos (necesita gestionar tus formularios) y haz clic en <strong>"Permitir"</strong>.</li>
+                    </ol>
+                </section>
+                
+                <!-- Sección Paso 5 -->
+                <section id="paso5" class="space-y-4">
+                    <h2 class="text-2xl font-semibold border-b pb-2 mb-4 text-blue-700">Paso 5: ¡Úsalo!</h2>
+                    <p>¡Ya está todo listo!</p>
+                    
+                    <h3 class="text-xl font-semibold mt-4 mb-2">Para Programar:</h3>
+                    <ol class="list-decimal list-inside space-y-2 pl-4">
+                        <li>Ve a <strong>"Temporizador del Formulario" > "1. Programar Apertura y Cierre"</strong>.</li>
+                        <li>Selecciona la fecha y hora de inicio y fin en la ventana emergente.</li>
+                        <li>Haz clic en <strong>"Programar"</strong>.</li>
+                        <li>El script te dará un mensaje de confirmación y el formulario se cerrará (verás que la pestaña "Respuestas" deja de aceptar respuestas). Esperará hasta la hora de apertura.</li>
+                    </ol>
+                    <div class="my-4 p-4 bg-blue-50 border border-blue-200 rounded-lg">
+                        <p class="font-semibold text-blue-800">Nota Visual:</p>
+                        <p class="text-sm text-blue-700">Aquí verías una captura de la ventana emergente final, con los selectores de fecha y hora listos para usar.</p>
+                    </div>
+
+                    <h3 class="text-xl font-semibold mt-4 mb-2">Para Cancelar:</h3>
+                    <ol class="list-decimal list-inside space-y-2 pl-4">
+                        <li>Si quieres cancelar la programación y volver a abrir el formulario manualmente, simplemente ve a <strong>"Temporizador del Formulario" > "2. Eliminar Programación Actual"</strong>.</li>
+                        <li>Esto borrará todos los disparadores y reabrirá tu formulario de inmediato.</li>
+                    </ol>
+                </section>
+
+            </article>
+        </main>
+    </div>
+
+    <!-- Footer -->
+    <footer class="text-center py-6 text-gray-500 text-sm">
+        Guía interactiva creada con Tailwind CSS y Prism.js
+    </footer>
+
+    <!-- Cargar Prism.js (para activar el coloreado) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-core.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/autoloader/prism-autoloader.min.js"></script>
+    
+    <!-- Script para el menú activo -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const sections = document.querySelectorAll('section[id]');
+            const navLinks = document.querySelectorAll('#navigation-menu a.nav-link');
+
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        navLinks.forEach(link => {
+                            link.classList.remove('active');
+                            if (link.getAttribute('href') === `#${entry.target.id}`) {
+                                link.classList.add('active');
+                            }
+                        });
+                    }
+                });
+            }, { 
+                rootMargin: '0px 0px -50% 0px', // Activa cuando la sección está en la mitad superior
+                threshold: 0.01 
+            });
+
+            sections.forEach(section => {
+                observer.observe(section);
+            });
+            
+            // Activar el primero al cargar
+            if(navLinks.length > 0) {
+                 navLinks[0].classList.add('active');
+            }
+        });
+    </script>
+</body>
+</html>
